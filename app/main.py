@@ -1,11 +1,15 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+from app.db import get_db
 
-app = FastAPI(title="Enterprise RAG KM API", version="0.1.0")
+app = FastAPI(title="Enterprise RAG API")
 
 
 @app.get("/health")
-def health_check():
-    return {"status": "ok", "message": "RAG API server is running"}
+def health_check(db: Session = Depends(get_db)):
+    db.execute(text("SELECT 1"))
+    return {"status": "ok", "database": "connected"}
 
 @app.get("/")
 def root():
